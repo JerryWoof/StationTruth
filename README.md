@@ -18,7 +18,8 @@ so you can see whether the correction actually helps.
 **[🗺️ Analysis](https://jerrywoof.github.io/StationTruth/analysis.html)** ·
 **[📊 Scoreboard](https://jerrywoof.github.io/StationTruth/scores.html)** ·
 **[✈️ TAFs vs reality](https://jerrywoof.github.io/StationTruth/tafs.html)** ·
-**[📖 Methodology](https://jerrywoof.github.io/StationTruth/about.html)**
+**[📖 Methodology](https://jerrywoof.github.io/StationTruth/about.html)** ·
+**[🩺 Status](https://jerrywoof.github.io/StationTruth/status.html)**
 
 [![StationTruth analysis: ECMWF 2 m temperature corrected toward 4,922 airport reports](docs/analysis.png)](https://jerrywoof.github.io/StationTruth/analysis.html)
 
