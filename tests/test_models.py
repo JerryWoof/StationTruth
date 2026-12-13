@@ -148,7 +148,7 @@ def test_icon_source():
         "https://opendata.dwd.de/weather/nwp/v1/m/icon/p/TD_2M/r/2026-10-12T12%3A00/s/PT003H00M.grib2"
     )
     assert models.ICON.coord_url(RUN, "CLAT") == (
-        "https://opendata.dwd.de/weather/nwp/v1/m/icon/p/CLAT/r/s/PT000H00M.grib2"
+        "https://opendata.dwd.de/weather/nwp/v1/m/icon/p/CLAT/r/2026-10-12T12%3A00/s/PT000H00M.grib2"
     )
     assert "gust" not in dict(models.ICON.files(0)) and "gust" in dict(models.ICON.files(3))
     assert models.ICON.availability_url(RUN).endswith(

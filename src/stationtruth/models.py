@@ -243,8 +243,8 @@ class IconOpenData(ModelSource):
     since early December 2026; the old ``icon/grib/...grib2.bz2`` paths are gone):
     ``{base}/{PARAM}/r/{YYYY-MM-DD}T{HH}:00/s/PT{SSS}H00M.grib2``.
     The server keeps only about a day of runs, so there is no backfill.
-    Cell-centre coordinates are the time-invariant ``CLAT``/``CLON`` files
-    (see :func:`stationtruth.grib.unstructured_weights`).
+    Cell-centre coordinates are the ``CLAT``/``CLON`` files of the same run
+    (step 0; see :func:`stationtruth.grib.unstructured_weights`).
     """
 
     name: str = "icon"
@@ -266,7 +266,7 @@ class IconOpenData(ModelSource):
 
     def coord_url(self, run: datetime, which: str) -> str:
         """Time-invariant cell-centre latitude (``CLAT``) or longitude (``CLON``)."""
-        return f"{self.base}/{which}/r/s/PT000H00M.grib2"
+        return f"{self.base}/{which}/r/{run:%Y-%m-%dT%H}%3A00/s/PT000H00M.grib2"
 
     def files(self, step: int) -> list[tuple[str, str]]:
         """(internal variable, ICON parameter) to download for ``step``."""
