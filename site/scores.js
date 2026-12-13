@@ -48,8 +48,19 @@ function renderKpis(b) {
   const pct = (a, b) => ((b - a) / a) * 100;
   const pctTxt = (p) => `${p <= 0 ? '−' : '+'}${Math.abs(p).toFixed(0)}%`;
   if (ok.length) {
-    const best = ok.reduce((x, y) => (all(y.id).rmse < all(x.id).rmse ? y : x));
-    cards.push(`<div class="kpi"><div class="k">Most accurate</div><div class="v">${legendSwatch(best.id)}${modelName(best.id)}</div><div class="s">RMSE ${fmt(all(best.id).rmse)} ${esc(V.unit)}, all lead times</div></div>`);
+    // Rank on the all-models common sample (same forecasts for every model) when there is
+    // one; models scored on their own samples are not comparable while histories differ.
+    const c = state.compare?.windows?.[state.win]?.common?.[state.v];
+    const cb = c && (state.region === 'global' ? c.global : c.regions?.[state.region]);
+    const ia = (state.compare?.buckets?.length || 4) - 1;
+    const common = cb ? Object.keys(cb).filter((id) => MODEL[id] && isNum(cb[id]?.[ia]?.[3])) : [];
+    if (common.length) {
+      const id = common.reduce((x, y) => (cb[y][ia][3] < cb[x][ia][3] ? y : x));
+      cards.push(`<div class="kpi"><div class="k">Most accurate</div><div class="v">${legendSwatch(id)}${modelName(id)}</div><div class="s">RMSE ${fmt(cb[id][ia][3])} ${esc(V.unit)} on the same ${fmtCompact(cb[id][ia][0])} forecasts for every model</div></div>`);
+    } else {
+      const best = ok.reduce((x, y) => (all(y.id).rmse < all(x.id).rmse ? y : x));
+      cards.push(`<div class="kpi"><div class="k">Most accurate</div><div class="v">${legendSwatch(best.id)}${modelName(best.id)}</div><div class="s">RMSE ${fmt(all(best.id).rmse)} ${esc(V.unit)}, all lead times (own samples)</div></div>`);
+    }
     // AI vs physics: the best raw model of each kind (raw = what the centres publish).
     // Models are scored on their own samples, so only those whose sample is at least half
     // the largest one take part (a model with one day of history is not comparable).
@@ -240,6 +251,7 @@ async function boot() {
     setStatus(state.meta);
     $('collecting').innerHTML = collectingHTML(state.meta);
     state.scores = await getJSON('data/scores.json', { optional: true });
+    state.compare = await getJSON('data/compare.json', { optional: true }).catch(() => null);
   } catch (err) {
     console.error(err);
     $('collecting').innerHTML = `<div class="collecting" role="alert">Couldn't load the scores (${esc(err.message)}).</div>`;
