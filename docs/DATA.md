@@ -57,8 +57,9 @@ Runs 00Z and 12Z for every model. Sources:
   (+ `.idx`): `TMP`/`DPT` 2 m, `UGRD`/`VGRD` 10 m, `PRMSL` (~48 MB per run). No
   gust, cloud or visibility. (The older experimental `graphcastgfs.*` prefixes in
   the same bucket stopped in May 2026.)
-* **ICON**: `https://opendata.dwd.de/weather/nwp/icon/grib/HH/{param}/icon_global_icosahedral_single-level_YYYYMMDDHH_SSS_{PARAM}.grib2.bz2`,
-  one bz2 file per parameter and step (`T_2M`, `TD_2M`, `U_10M`, `V_10M`,
+* **ICON**: `https://opendata.dwd.de/weather/nwp/v1/m/icon/p/{PARAM}/r/YYYY-MM-DDTHH:00/s/PTSSSH00M.grib2`
+  (DWD's `v1` layout since early December 2026; the old `icon/grib/...grib2.bz2` paths are gone),
+  one plain GRIB2 file per parameter and step (`T_2M`, `TD_2M`, `U_10M`, `V_10M`,
   `VMAX_10M`, `PMSL`, `CLCT`; ~3.7 MB each, ~645 MB and ~1 min per run). Global
   ICON is published only on the native unstructured grid: the cell-centre
   coordinates (`clat`/`clon` time-invariant files of the run) give each station the

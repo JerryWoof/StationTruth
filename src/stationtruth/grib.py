@@ -7,7 +7,7 @@ interpolation run in the calling thread, one step at a time, so memory stays
 at a few global fields.
 
 Regular lat/lon grids (ECMWF, GFS, AIGFS) are interpolated bilinearly. DWD ICON
-comes per parameter and step as small bz2 files on its native unstructured
+comes per parameter and step as separate GRIB2 files on its native unstructured
 (icosahedral) grid; there each station gets the inverse-distance-weighted mean
 of its 3 nearest cell centres (:func:`unstructured_weights`, cached per grid).
 """
@@ -360,13 +360,18 @@ def _stations_key(lat: np.ndarray, lon: np.ndarray) -> str:
     return h.hexdigest()[:16]
 
 
+def _maybe_bz2(blob: bytes) -> bytes:
+    """DWD used to serve bz2-compressed GRIB files; the v1 layout serves plain GRIB2."""
+    return bz2.decompress(blob) if blob[:3] == b"BZh" else blob
+
+
 def fetch_ugrid_coords(source: ModelSource, run: datetime) -> tuple[np.ndarray, np.ndarray, str]:
     """(clat, clon, uuid) of an unstructured-grid source (ICON) for ``run``."""
     out = []
     uuid = ""
     for which in ("CLAT", "CLON"):
         blob = http.get(source.coord_url(run, which), timeout=120)  # type: ignore[attr-defined]
-        values, grid, _ = decode_message(bz2.decompress(blob))
+        values, grid, _ = decode_message(_maybe_bz2(blob))
         uuid = getattr(grid, "uuid", "")
         out.append(values)
     return out[0], out[1], uuid
@@ -470,14 +475,14 @@ class StepResult:
 
 
 def _fetch_files(source: ModelSource, run: datetime, step: int) -> StepResult:
-    """``layout == "files"`` (ICON): one bz2-compressed GRIB file per parameter."""
+    """``layout == "files"`` (ICON): one GRIB file per parameter."""
     fields: dict[str, bytes] = {}
     nreq = nbytes = 0
     for var, param in source.files(step):  # type: ignore[attr-defined]
         blob = http.get(source.file_url(run, step, param), timeout=120)  # type: ignore[attr-defined]
         nreq += 1
         nbytes += len(blob)
-        fields[var] = bz2.decompress(blob)
+        fields[var] = _maybe_bz2(blob)
     return StepResult(step, fields, nreq, nbytes)
 
 

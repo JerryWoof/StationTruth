@@ -354,8 +354,9 @@ def test_fetch_files_layout_decompresses(monkeypatch):
     assert res.error is None and set(res.fields) == {"t", "td", "u", "v", "mslp", "tcc"}
     assert res.fields["t"] == msg and res.requests == 6
     assert urls[0] == (
-        "https://opendata.dwd.de/weather/nwp/icon/grib/00/t_2m/"
-        "icon_global_icosahedral_single-level_2026101200_000_T_2M.grib2.bz2"
+        "https://opendata.dwd.de/weather/nwp/v1/m/icon/p/T_2M/r/2026-10-12T00%3A00/s/PT000H00M.grib2"
     )
     res = grib._fetch_step(models.ICON, RUN, 3, 0)
-    assert "gust" in res.fields and urls[-1].endswith("_003_CLCT.grib2.bz2")
+    assert "gust" in res.fields and urls[-1].endswith(
+        "/CLCT/r/2026-10-12T00%3A00/s/PT003H00M.grib2"
+    )

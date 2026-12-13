@@ -92,7 +92,7 @@
   <ul>
     <li><b>ECMWF IFS</b> (physics): the Integrated Forecasting System high-resolution forecast from ECMWF's <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" rel="noopener">open data</a> service, 0.25° grid, every 3 h.</li>
     <li><b>NOAA GFS</b> (physics): the Global Forecast System at 0.25°, from the <a href="https://registry.opendata.aws/noaa-gfs-bdp-pds/" rel="noopener">NOAA Open Data Dissemination</a> bucket on AWS, every 3 h.</li>
-    <li><b>DWD ICON</b> (physics): Deutscher Wetterdienst's global model on its native ~13 km icosahedral (triangular) grid, from <a href="https://opendata.dwd.de/weather/nwp/icon/grib/" rel="noopener">opendata.dwd.de</a>, every 3 h. Each airport takes the distance-weighted mean of the three nearest grid cells.</li>
+    <li><b>DWD ICON</b> (physics): Deutscher Wetterdienst's global model on its native ~13 km icosahedral (triangular) grid, from <a href="https://opendata.dwd.de/weather/nwp/v1/m/icon/p/" rel="noopener">opendata.dwd.de</a>, every 3 h. Each airport takes the distance-weighted mean of the three nearest grid cells.</li>
     <li><b>ECMWF AIFS</b> <span class="ai-badge">AI</span>: ECMWF's operational Artificial Intelligence Forecasting System (single deterministic run), open data, 0.25°, every 6 h. It has no gust field.</li>
     <li><b>NOAA AIGFS</b> <span class="ai-badge">AI</span>: NOAA's operational AI Global Forecast System (a GraphCast-based model initialised from the GFS analysis), 0.25°, every 6 h, from NOAA's <a href="https://noaa-nws-graphcastgfs-pds.s3.amazonaws.com/index.html" rel="noopener">AI weather-model bucket</a> on AWS. It has no gust or cloud field.</li>
   </ul>

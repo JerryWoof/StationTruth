@@ -239,15 +239,16 @@ class AigfsAws(GfsAws):
 class IconOpenData(ModelSource):
     """DWD ICON global on its native icosahedral (R3B7, ~13 km) grid.
 
-    One bz2-compressed GRIB2 file per parameter and step:
-    ``{base}/{HH}/{param}/icon_global_icosahedral_single-level_{YYYYMMDDHH}_{SSS}_{PARAM}.grib2.bz2``.
-    The server keeps only the latest run of each hour (about 24 h), so there is
-    no backfill. Cell-centre coordinates are the time-invariant ``CLAT``/``CLON``
-    files of the same run (see :func:`stationtruth.grib.unstructured_weights`).
+    One GRIB2 file per parameter and step (DWD's ``v1`` open-data layout, used
+    since early December 2026; the old ``icon/grib/...grib2.bz2`` paths are gone):
+    ``{base}/{PARAM}/r/{YYYY-MM-DD}T{HH}:00/s/PT{SSS}H00M.grib2``.
+    The server keeps only about a day of runs, so there is no backfill.
+    Cell-centre coordinates are the time-invariant ``CLAT``/``CLON`` files
+    (see :func:`stationtruth.grib.unstructured_weights`).
     """
 
     name: str = "icon"
-    base: str = "https://opendata.dwd.de/weather/nwp/icon/grib"
+    base: str = "https://opendata.dwd.de/weather/nwp/v1/m/icon/p"
     layout: str = "files"
     # internal variable -> ICON parameter name
     params: tuple[tuple[str, str], ...] = (
@@ -261,17 +262,11 @@ class IconOpenData(ModelSource):
     )
 
     def file_url(self, run: datetime, step: int, param: str) -> str:
-        return (
-            f"{self.base}/{run:%H}/{param.lower()}/icon_global_icosahedral_single-level_"
-            f"{run:%Y%m%d%H}_{step:03d}_{param}.grib2.bz2"
-        )
+        return f"{self.base}/{param}/r/{run:%Y-%m-%dT%H}%3A00/s/PT{step:03d}H00M.grib2"
 
     def coord_url(self, run: datetime, which: str) -> str:
         """Time-invariant cell-centre latitude (``CLAT``) or longitude (``CLON``)."""
-        return (
-            f"{self.base}/{run:%H}/{which.lower()}/icon_global_icosahedral_time-invariant_"
-            f"{run:%Y%m%d%H}_{which}.grib2.bz2"
-        )
+        return f"{self.base}/{which}/r/s/PT000H00M.grib2"
 
     def files(self, step: int) -> list[tuple[str, str]]:
         """(internal variable, ICON parameter) to download for ``step``."""

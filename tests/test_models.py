@@ -145,14 +145,15 @@ def test_aigfs_source():
 def test_icon_source():
     assert models.ICON.layout == "files"
     assert models.ICON.file_url(RUN, 3, "TD_2M") == (
-        "https://opendata.dwd.de/weather/nwp/icon/grib/12/td_2m/"
-        "icon_global_icosahedral_single-level_2026101212_003_TD_2M.grib2.bz2"
+        "https://opendata.dwd.de/weather/nwp/v1/m/icon/p/TD_2M/r/2026-10-12T12%3A00/s/PT003H00M.grib2"
     )
-    assert models.ICON.coord_url(RUN, "CLAT").endswith(
-        "/12/clat/icon_global_icosahedral_time-invariant_2026101212_CLAT.grib2.bz2"
+    assert models.ICON.coord_url(RUN, "CLAT") == (
+        "https://opendata.dwd.de/weather/nwp/v1/m/icon/p/CLAT/r/s/PT000H00M.grib2"
     )
     assert "gust" not in dict(models.ICON.files(0)) and "gust" in dict(models.ICON.files(3))
-    assert models.ICON.availability_url(RUN).endswith("_072_CLCT.grib2.bz2")
+    assert models.ICON.availability_url(RUN).endswith(
+        "/CLCT/r/2026-10-12T12%3A00/s/PT072H00M.grib2"
+    )
 
 
 def test_sources_cover_registry():
